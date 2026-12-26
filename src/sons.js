@@ -62,11 +62,20 @@ pr_sun:[.7,2.2,.68,.2,1,k=>{k.n('lowpass',350,2800,.8,0,.5,1.5,.09);k.n('bandpas
 ph_sun:[.8,2.6,.75,.28,1,k=>{k.n('lowpass',4500,160,.7,0,.6,1.7);k.s('sine',170,38,0,.35,1.2);for(let i=0;i<14;i++)k.n('highpass',2800,2000,.7,.04+Math.random()*.6,.014,.8)}],
 pr_wave:[.6,2.8,.68,.22,1,k=>{k.s('sawtooth',62,210,0,.42,.8,.03);k.s('sawtooth',63.5,214,0,.42,.8,.03);k.n('bandpass',300,1800,1,0,.4,1,.07);k.zap(0,.35,12,.6)}],
 ph_wave:[.6,2.8,.75,.28,1,k=>{k.zap(0,.35,24,1);k.s('sawtooth',300,50,0,.3,.8);k.s('sine',140,36,0,.3,1.2)}],
+pr_tira:[.42,1.4,.6,.12,1,k=>{k.n('bandpass',420,1700,1.1,0,.26,1.3,.05);k.s('sine',240,520,0,.16,.5,.02);for(let i=0;i<5;i++)k.n('bandpass',rnd(500,1100),400,3,.03+i*.04,.05,.6)}],
+pr_volley:[.35,1.8,.62,.14,1,k=>{k.s('sine',330,120,0,.1,1.3);k.n('bandpass',900,400,1.4,0,.06,1.4);k.n('bandpass',500,1700,1.1,.04,.22,.7,.05)}],
+ph_volley:[.4,2.2,.8,.2,1,k=>{k.s('sine',260,80,0,.16,1.5);k.s('triangle',520,190,0,.08,.7);k.n('bandpass',1300,420,1.2,0,.1,1.6)}],
+pr_rn:[.5,1.8,.62,.14,1,k=>{for(const t of[0,.11]){k.s('square',220,330,t,.1,.4);k.n('bandpass',600,1900,1.2,t,.2,1.1,.05)}}],
+ph_rn:[.6,2.4,.75,.2,1,k=>{for(const t of[0,.07]){k.n('bandpass',1500,400,.9,t,.12,1.5);k.s('square',160,70,t,.12,.6);k.s('sine',190,50,t,.2,1)}}],
+ph_tira:[.6,1.9,.8,.16,1,k=>{k.n('lowpass',1500,180,1.2,0,.2,1.8);k.n('bandpass',900,260,2.4,.02,.16,1.4);k.s('sine',210,70,0,.14,1.1);for(let i=0;i<10;i++)k.n('bandpass',rnd(500,1700),rnd(250,500),4,.05+Math.random()*.35,rnd(.02,.06),rnd(.4,.9))}],
 // --- coups spéciaux ---
 sp_nail:[.95,2.2,.78,.32,1,k=>{k.s('sawtooth',80,760,.1,.5,.5,.12);k.s('sawtooth',81.5,775,.1,.5,.5,.12);k.s('sine',160,2200,.1,.5,.5,.1);k.n('bandpass',500,5200,1,.08,.5,1.1,.1);k.zap(.12,.5,22,.6);k.s('sine',1175,1175,0,.09,.5);k.s('sine',1760,1760,.06,.1,.5)}],
 sp_aglae:[1.1,1.3,.75,.5,1,k=>{for(let i=0;i<20;i++){const f=PENTA[i%10]*(i>9?1.5:.75);k.s('sine',f,f,.02+i*.026,.32,.34,.003,null,Math.sin(i)*.7)}k.n('bandpass',400,4200,.9,.12,.42,1.3,.12);k.n('highpass',6000,9500,.7,.1,.7,.25,.2)}],
 sp_lucie:[1,1.7,.78,.36,1,k=>{k.n('bandpass',3400,4200,7,0,.12,2,.01);k.s('triangle',70,2800,.14,.46,.9,.1);k.s('sine',140,5600,.14,.46,.4,.1);k.s('sawtooth',35,1400,.14,.46,.3,.1);k.bell(1568,.58,.4,.35);k.n('lowpass',200,6000,.8,.14,.46,.7,.3)}],
 sp_leo:[1.1,2.4,.78,.3,1,k=>{k.n('bandpass',400,1500,1,.08,.24,1,.08);k.s('triangle',523,1047,.08,.24,.5,.03);k.s('sawtooth',1100,95,.36,.42,.6,.02);k.n('lowpass',3800,250,.8,.36,.6,1.7,.04);for(let i=0;i<14;i++)k.n('highpass',2600,2000,.7,.38+Math.random()*.5,.015,.8)}],
+sp_rosalie:[.8,1.7,.72,.16,1,k=>{k.n('bandpass',350,2300,1,.06,.4,1.5,.09);k.n('highpass',2600,1500,.7,.2,.45,.6,.06);k.s('triangle',240,600,.05,.25,.4,.03)}],
+sp_lison:[.8,1.8,.72,.18,1,k=>{for(const t of[.08,.38]){k.n('bandpass',420,2400,1.1,t,.26,1.4,.08);k.s('triangle',300,760,t,.2,.35,.03)}}],
+sp_melie:[.95,1.9,.75,.2,1,k=>{k.n('bandpass',380,2600,.9,.08,.5,1.5,.1);k.n('highpass',2600,1600,.7,.12,.5,.5,.08);k.s('triangle',220,660,.05,.3,.5,.04);for(let i=0;i<10;i++)k.n('highpass',rnd(2200,3800),2000,.7,.12+Math.random()*.5,.02,.6)}],
 sp_axel:[1.4,3,.85,.42,1,k=>{for(let i=0;i<8;i++)k.s('square',100+i*14,100+i*14,i*.024,.024,.35);k.zap(0,.2,9,.6);k.n('lowpass',6500,80,.7,.2,1,1.7);k.n('highpass',3500,2000,.7,.2,.07,1.4);k.s('sine',120,26,.2,.8,1.6);k.zap(.2,.4,20,.8)}],
 // --- ultis ---
 super:[1.5,2.6,.95,.55,1,k=>{k.s('sine',170,24,0,1.1,1.9);k.n('lowpass',5000,120,.7,0,.6,1.2);k.n('highpass',900,9000,.7,.15,.95,.7,.8);[110,165,220,277].forEach((f,i)=>{k.s('sawtooth',f,f,.05,1,.22,.02,null,i%2?.6:-.6);k.s('sawtooth',f*1.007,f*1.007,.05,1,.22,.02,null,i%2?-.6:.6)});k.bell(1760,.02,.8,.3)}],
@@ -78,6 +87,11 @@ fall:[.5,1.4,.6,.2,1,k=>{k.s('sine',2300,230,0,.44,.6,.02);k.n('bandpass',3200,3
 powerup:[.5,2.2,.7,.3,1,k=>{k.s('sawtooth',120,640,0,.4,.6,.2);k.s('sawtooth',121.5,650,0,.4,.6,.2);k.n('bandpass',500,5000,1,0,.4,1.1,.25);k.zap(.05,.35,10,.4)}],
 kiss:[.75,1.1,.85,.4,1,k=>{k.n('bandpass',800,2900,5,0,.085,1.8,.06);k.s('sine',380,1500,.075,.055,1.2);k.n('highpass',3500,3000,.7,.08,.02,1);[1568,1976,2349,3136].forEach((f,i)=>k.s('sine',f,f,.15+i*.06,.32,.3,.003))}],
 heart:[2.1,1.1,.75,.55,1,k=>{[784,988,1175,1568,1319,1568,1976,2349].forEach((f,i)=>{k.bell(f,i*.185,.7,.4,[1,2,4.1]);if(i%2===0)k.s('triangle',f/4,f/4,i*.185,.5,.4,.01)})}],
+tope:[.5,2,.85,.35,1,k=>{k.n('bandpass',1700,900,.9,0,.06,2);k.n('highpass',3200,2600,.7,0,.02,1.4);k.s('sine',260,120,0,.08,.9);k.bell(1319,.05,.4,.22)}],
+charge2:[.5,1.6,.6,.2,1,k=>{k.s('triangle',260,780,0,.36,.6,.2);k.n('bandpass',500,2400,1,0,.36,.7,.2)}],
+splat:[1.5,3,1,.25,1,k=>{k.n('lowpass',2600,130,1,0,.5,2);k.n('bandpass',1000,220,2,0,.32,1.7);k.s('sine',140,30,0,.5,1.8);for(let i=0;i<26;i++)k.n('bandpass',rnd(400,1900),rnd(180,500),4,.06+Math.pow(Math.random(),1.6)*1.1,rnd(.03,.09),rnd(.4,1.1),.003,null,rnd(-.8,.8))}],
+sifflet:[.9,1.3,.5,.3,1,k=>{for(const[t,d]of[[0,.16],[.24,.5]]){k.s('sine',2850,2790,t,d,.7,.01);k.s('sine',3020,2960,t,d,.6,.01);k.n('bandpass',2900,2900,9,t,d,.9,.01)}}],
+glisse:[2.4,1.7,.6,.15,1,k=>{k.n('bandpass',420,210,2.2,0,2.1,1,.4);for(let i=0;i<24;i++)k.n('bandpass',rnd(350,1300),rnd(160,380),5,Math.random()*2,rnd(.05,.14),rnd(.4,1),.01,null,rnd(-.8,.8));for(const t of[.5,.95,1.3,1.75])k.s('sine',rnd(110,150),45,t,.14,1)}],
 flyup:[.8,1.4,.6,.35,1,k=>{k.s('sine',260,2600,0,.6,.5,.05);k.n('bandpass',350,5200,1,0,.65,1.3,.2);k.glass(.2,.4,10,.2)}],
 ready:[1.1,1.7,.8,.5,1,k=>{[523,659,784,1047,1319].forEach((f,i)=>{k.s('sawtooth',f,f,i*.055,.5,.24);k.s('square',f/2,f/2,i*.055,.4,.14)});k.n('highpass',1500,9500,.7,0,.35,.6,.25);k.s('sine',130,48,0,.35,1.1);k.bell(2093,.24,.7,.25)}],
 // --- match ---
@@ -111,24 +125,24 @@ async function rendre(nom){const[du,dr,vol,,va,fn]=SON[nom],loop=nom.startsWith(
 const preparerSons=()=>Promise.all(Object.keys(SON).map(rendre));
 
 // ---- Lecture : x = position dans le décor (stéréo), r = vitesse, v = volume ----
-const lastS={},FIXE=/^(parry|ready|heart|victory|bell|gong|super|charge|ok|mv|no|pause|lock|kiss|pr_|ph_|sp_)/;
+const lastS={},FIXE=/^(parry|ready|heart|victory|bell|gong|super|charge|ok|mv|no|pause|lock|kiss|tope|splat|sifflet|glisse|charge2|pr_|ph_|sp_)/;
 function snd(k,x,o={}){if(FAST||!AC||!BUF[k]||!BUF[k].length)return null;const n=AC.currentTime;if(n-(lastS[k]||-1)<.03)return null;lastS[k]=n;
  const s=AC.createBufferSource(),v=AC.createGain(),p=AC.createStereoPanner();s.buffer=BUF[k][Math.random()*BUF[k].length|0];s.playbackRate.value=(o.r||1)*(FIXE.test(k)||k.startsWith('v_')?1:rnd(.94,1.06));v.gain.value=o.v||1;
  p.pan.value=x==null?0:clamp((x-cam.x)/W*1.5-.75,-.8,.8);s.connect(v).connect(p).connect(SFX);const rv=SON[k]?SON[k][3]:.14;if(rv){const e=AC.createGain();e.gain.value=rv;p.connect(e).connect(REV)}s.start(n+(o.t||0));
- if(/^(heavy|crush|boom|crater|ko|super|beam|brk|parry|vs)$/.test(k))baisser(k==='heavy'?.6:.28,k==='heavy'?.25:k==='super'||k==='ko'?1.3:.7);return s}
+ if(/^(heavy|crush|boom|splat|crater|ko|super|beam|brk|parry|vs)$/.test(k))baisser(k==='heavy'?.6:.28,k==='heavy'?.25:k==='super'||k==='ko'?1.3:.7);return s}
 // La musique s'efface un instant derrière les gros coups
 function baisser(a,du){const g=DUCK.gain,n=AC.currentTime;g.cancelScheduledValues(n);g.setTargetAtTime(a,n,.012);g.setTargetAtTime(1,n+du,.22)}
 let ambI=null,ambS=null;
-function ambiance(i){ambI=i;if(ambS){try{ambS.stop()}catch(e){}ambS=null}if(!AC||i==null||!BUF['amb'+i])return;ambS=AC.createBufferSource();ambS.buffer=BUF['amb'+i][0];ambS.loop=true;ambS.connect(AMBG);ambS.start()}
+function ambiance(i){ambI=i;if(ambS){try{ambS.stop()}catch(e){}ambS=null}if(!AC||i==null||!BUF['amb'+i%3])return;ambS=AC.createBufferSource();ambS.buffer=BUF['amb'+i%3][0];ambS.loop=true;ambS.connect(AMBG);ambS.start()}
 // Sons continus du combat : pas, cœur qui bat, chrono
 function sonsCombat(dt){if(FAST||M.phase!=='fight')return;
- for(const f of P)if(f.st==='walk'){f.sd=(f.sd||0)+Math.abs(f.vx)*dt;if(f.sd>66){f.sd=0;snd('step'+M.stage,f.x)}}
+ for(const f of P)if(f.st==='walk'){f.sd=(f.sd||0)+Math.abs(f.vx)*dt;if(f.sd>66){f.sd=0;snd('step'+M.stage%3,f.x)}}
  if(P.some(f=>f.hp>0&&f.hp<HP*.2)){M.hb=(M.hb||0)-dt;if(M.hb<=0){M.hb=.95;snd('beat')}}
  if(!M.train&&O.time&&M.tm<=10){const s=Math.ceil(M.tm);if(s!==M.ts){M.ts=s;snd('tick',null,{r:s<4?1.35:1})}}}
 
 // ===================== VOIX DES PERSOS =====================
 // a : cris d'attaque, h : douleurs (la dernière = K.O.), k : K.O., c : cri d'ulti
-const VX={};for(const id of['nail','aglae','lucie','leo','axel'])for(const k of'ahcw')VX[id+'_'+k]='';
+const VX={};for(const id of['nail','aglae','lucie','leo','axel','melie','olivia','lison','lucas','rosalie'])for(const k of'ahcw')VX[id+'_'+k]='';
 Object.assign(VX,{/*__VOIX__*/});
 function couper(b){const d=b.getChannelData(0),w=SR*.01|0,e=[];let mx=0;for(let i=0;i+w<=d.length;i+=w){let q=0;for(let j=0;j<w;j++)q+=d[i+j]*d[i+j];e.push(Math.sqrt(q/w));mx=Math.max(mx,e[e.length-1])}
  if(mx<.012)return[];const fond=[...e].sort((x,y)=>x-y)[e.length*.2|0],seuil=Math.max(mx*.1,Math.min(fond*3,mx*.4));
