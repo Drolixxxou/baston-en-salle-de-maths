@@ -2,7 +2,7 @@
 // Chaque son est fabriqué au chargement en superposant plusieurs couches, puis saturé et calibré.
 let AC=null,MUS=null,SFX=null,DUCK=null,AMBG=null,REV=null,NB=null;
 const BUF={},SR=44100;
-function audio(){if(AC){if(AC.state==='suspended')AC.resume();return}
+function audio(){if(AC){if(AC.state!=='running')AC.resume();return}
  try{AC=new(window.AudioContext||window.webkitAudioContext)();
  const lim=AC.createDynamicsCompressor();lim.threshold.value=-5;lim.knee.value=4;lim.ratio.value=14;lim.attack.value=.002;lim.release.value=.12;lim.connect(AC.destination);window.OUT=lim;
  MUS=AC.createGain();DUCK=AC.createGain();SFX=AC.createGain();AMBG=AC.createGain();MUS.connect(DUCK).connect(lim);SFX.connect(lim);AMBG.connect(DUCK);
@@ -116,13 +116,17 @@ amb0:[7,1,.3,0,1,k=>{for(let i=0;i<8;i++)k.n('lowpass',260,240,.6,i*.85-.0,1.9,1
 amb1:[7,1,.34,0,1,k=>{for(let i=0;i<8;i++)k.n('bandpass',rnd(300,480),rnd(260,560),.6,i*.85,2,1.6,.9,null,rnd(-.5,.5));for(const t of[.7,1.05,2.9,4.6,4.85,5.1]){const f=rnd(2600,3900),p=rnd(-.9,.9);k.s('sine',f,f*1.25,t,.09,.12,.02,null,p);k.s('sine',f*1.2,f*.9,t+.1,.1,.12,.02,null,p)}}],
 amb2:[7,1,.34,0,1,k=>{for(let i=0;i<8;i++){k.n('lowpass',170,150,.7,i*.85,2,2.4,.9);k.n('bandpass',rnd(500,800),rnd(400,900),.7,i*.85,2,.6,.9,null,rnd(-.6,.6))}k.s('sine',300,294,1.6,1.1,.09,.2,null,-.7);k.s('sine',380,372,1.6,1.1,.09,.2,null,-.7)}]};
 
+// un calcul de son abandonné au bout de 5 s
+const vite=p=>Promise.race([p,new Promise((_,x)=>setTimeout(()=>x(Error('son trop long')),5000))]);
 async function rendre(nom){const[du,dr,vol,,va,fn]=SON[nom],loop=nom.startsWith('amb');BUF[nom]=[];
- for(let v=0;v<va;v++){const c=new OfflineAudioContext(2,Math.ceil(du*SR),SR);fn(kit(c));const b=await c.startRendering();
+ for(let v=0;v<va;v++){const c=new OfflineAudioContext(2,Math.ceil(du*SR),SR);fn(kit(c));const b=await vite(c.startRendering());
   const ch=[b.getChannelData(0),b.getChannelData(1)];let pk=0;for(const d of ch)for(let i=0;i<d.length;i++)pk=Math.max(pk,Math.abs(d[i]));
   // saturation douce, volume calibré, fin sans clic
   const n=ch[0].length,m=Math.tanh(dr),fo=Math.min(n,SR*.012|0);for(const d of ch){for(let i=0;i<n;i++)d[i]=Math.tanh(d[i]/pk*dr)/m*vol;if(!loop)for(let i=0;i<fo;i++)d[n-1-i]*=i/fo}
   if(loop){const x=SR|0,q=new AudioBuffer({length:n-x,sampleRate:SR,numberOfChannels:2});ch.forEach((d,j)=>{const o=q.getChannelData(j);for(let i=0;i<n-x;i++)o[i]=i<x?d[i]*(i/x)+d[n-x+i]*(1-i/x):d[i]});BUF[nom].push(q)}else BUF[nom].push(b)}}
-const preparerSons=()=>Promise.all(Object.keys(SON).map(rendre));
+// par petits groupes, les sons des coups d'abord : 76 calculs à la fois bloquaient Safari
+async function preparerSons(){const tard=k=>/^amb/.test(k)?2:/^(sp_|pr_|ph_|glisse|splat|sifflet)/.test(k)?1:0,f=Object.keys(SON).sort((a,b)=>tard(a)-tard(b));
+ const un=async()=>{while(f.length){const k=f.shift();try{await rendre(k)}catch(e){console.warn('son',k,e.message)}}};await Promise.all([un(),un(),un()])}
 
 // ---- Lecture : x = position dans le décor (stéréo), r = vitesse, v = volume ----
 const lastS={},FIXE=/^(parry|ready|heart|victory|bell|gong|super|charge|ok|mv|no|pause|lock|kiss|tope|splat|sifflet|glisse|charge2|pr_|ph_|sp_)/;
@@ -152,7 +156,10 @@ function extrait(d,x,y){x|=0;y|=0;const n=y-x,b=new AudioBuffer({length:n,sample
  for(let i=0;i<n;i++)o[i]=Math.tanh(d[x+i]/p*1.5)/Math.tanh(1.5)*.85*Math.min(1,i/120,(n-1-i)/900);return b}
 const octets=d=>{const s=atob(d.split(',')[1]),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer};
 // Découpe un enregistrement en cris et les donne au perso
-async function poserVoix(k,buf){const b=await new OfflineAudioContext(1,1,SR).decodeAudioData(buf),[id,t]=k.split('_');if(k==='uss'){BUF.v_uss=[extrait(b.getChannelData(0),0,b.length)];return 1}const g=couper(b);if(!g.length)return 0;
+// lit directement un fichier WAV 16 bits, sans attendre le décodeur du navigateur
+function wav(buf){const d=new DataView(buf);if(buf.byteLength<44||d.getUint32(0)!==0x52494646)return null;let p=12,f=null;while(p+8<=buf.byteLength){const id=d.getUint32(p),n=d.getUint32(p+4,true);if(id===0x666d7420)f={t:d.getUint16(p+8,true),c:d.getUint16(p+10,true),r:d.getUint32(p+12,true),b:d.getUint16(p+22,true)};
+  else if(id===0x64617461){if(!f||f.b!==16||f.t!==1)return null;const m=Math.min(n,buf.byteLength-p-8)/2/f.c|0,k=SR/f.r,L=Math.max(1,m*k|0),o=new AudioBuffer({length:L,sampleRate:SR,numberOfChannels:1}),x=o.getChannelData(0);for(let i=0;i<L;i++){const j=i/k,a=j|0,b=Math.min(a+1,m-1),q=j-a;x[i]=(d.getInt16(p+8+a*2*f.c,true)*(1-q)+d.getInt16(p+8+b*2*f.c,true)*q)/32768}return o}p+=8+n+(n&1)}return null}
+async function poserVoix(k,buf){const b=(wav(buf)||await vite(new OfflineAudioContext(1,1,SR).decodeAudioData(buf))),[id,t]=k.split('_');if(k==='uss'){BUF.v_uss=[extrait(b.getChannelData(0),0,b.length)];return 1}const g=couper(b);if(!g.length)return 0;
  if(t==='a'){const o=[...g].sort((x,y)=>x.duration-y.duration),n=Math.ceil(o.length/2);BUF['v_'+id+'_a']=o.slice(0,n);BUF['v_'+id+'_f']=o.slice(n).length?o.slice(n):o}
  else if(t==='h'){BUF['v_'+id+'_k']=[g[g.length-1]];BUF['v_'+id+'_h']=g.length>1?g.slice(0,-1):g}
  else{const d=b.getChannelData(0),x=g[0].de,y=g[g.length-1].a;BUF['v_'+k]=[extrait(d,x,y)];return 1}return g.length}
