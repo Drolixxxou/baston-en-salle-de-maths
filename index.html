@@ -69,10 +69,14 @@ const focus=()=>{try{jeu.contentWindow.focus()}catch(e){}};jeu.addEventListener(
 function mode(m,garde){ecran=m;document.body.classList.toggle('tel',m==='tel');$('mtel').classList.toggle('on',m==='tel');$('mpc').classList.toggle('on',m==='pc');$('mtel').setAttribute('aria-pressed',m==='tel');$('mpc').setAttribute('aria-pressed',m==='pc');
  if(garde)try{localStorage.setItem('baston-ecran',m)}catch(e){}
  if(doigt&&!jeu.src){$('lancer').style.display='block';if(!garde)return}else charge()}
-function charge(){const p=new URLSearchParams({v:'2612b',ecran,page:location.origin+location.pathname}),k=q.get('partie');if(k)p.set('partie',k);const u='jeu.html?'+p;if(jeu.getAttribute('src')!==u)jeu.src=u}
+function adresse(){const p=new URLSearchParams({v:'2612c',ecran,page:location.origin+location.pathname.replace(/index\.html$/,'')}),k=q.get('partie');if(k)p.set('partie',k);return'jeu.html?'+p}
+function charge(){const u=adresse();if(jeu.getAttribute('src')!==u)jeu.src=u}
 $('mtel').onclick=()=>mode('tel',1);$('mpc').onclick=()=>mode('pc',1);
 // Plein écran du navigateur ; sur iPhone il n'existe pas, le jeu prend alors toute la page
-async function plein(){$('lancer').style.display='none';charge();document.body.classList.add('plein');try{await cadre.requestFullscreen();if(!doigt)document.body.classList.remove('plein');if(doigt&&screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{})}catch(e){}focus()}
+async function plein(){
+ // Sur téléphone, le jeu s'ouvre en page entière : dans un cadre, certains téléphones perdent les touchers
+ if(doigt){location.href=adresse();return}
+ $('lancer').style.display='none';charge();document.body.classList.add('plein');try{await cadre.requestFullscreen();if(!doigt)document.body.classList.remove('plein');if(doigt&&screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{})}catch(e){}focus()}
 function sortir(){document.body.classList.remove('plein');if(document.fullscreenElement)document.exitFullscreen()}
 $('plein').onclick=$('lancer').onclick=plein;$('sortie').onclick=sortir;
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)document.body.classList.remove('plein');focus()});
